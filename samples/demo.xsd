@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema"
+ xmlns:d="urn:xmlkit:demo" xmlns:e="urn:xmlkit:external"
+ targetNamespace="urn:xmlkit:demo" elementFormDefault="qualified">
+  <xs:annotation><xs:documentation>XmlKit demonstration: legacy-independent synthetic XSD.</xs:documentation></xs:annotation>
+  <xs:include schemaLocation="common.xsd"/>
+  <xs:import namespace="urn:xmlkit:external" schemaLocation="external.xsd"/>
+  <xs:complexType name="RecordType">
+    <xs:annotation><xs:documentation>Record with inherited attributes and recursive children.</xs:documentation></xs:annotation>
+    <xs:complexContent>
+      <xs:extension base="d:BaseType">
+        <xs:sequence>
+          <xs:choice minOccurs="0">
+            <xs:element name="title" type="xs:string"/>
+            <xs:element ref="e:reference"/>
+          </xs:choice>
+          <xs:group ref="d:Coordinates" minOccurs="0"/>
+          <xs:element name="metadata" type="d:MetadataType" minOccurs="0"/>
+          <xs:element name="child" type="d:RecordType" minOccurs="0" maxOccurs="unbounded"/>
+        </xs:sequence>
+      </xs:extension>
+    </xs:complexContent>
+  </xs:complexType>
+  <xs:element name="record" type="d:RecordType">
+    <xs:annotation><xs:documentation>Корневой объект демонстрационной схемы.</xs:documentation></xs:annotation>
+  </xs:element>
+</xs:schema>

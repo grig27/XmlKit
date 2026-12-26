@@ -1,0 +1,3 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup><ProjectReference Include="../XmlKit.Core/XmlKit.Core.csproj" /></ItemGroup>
+</Project>

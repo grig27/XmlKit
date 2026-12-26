@@ -1,0 +1,12 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/XmlKit.Controls/XmlKit.Controls.csproj" />
+    <Project Path="src/XmlKit.Core/XmlKit.Core.csproj" />
+    <Project Path="src/XmlKit.Schema/XmlKit.Schema.csproj" />
+    <Project Path="src/XmlKit.Studio/XmlKit.Studio.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/XmlKit.Controls.Tests/XmlKit.Controls.Tests.csproj" />
+    <Project Path="tests/XmlKit.Schema.Tests/XmlKit.Schema.Tests.csproj" />
+  </Folder>
+</Solution>

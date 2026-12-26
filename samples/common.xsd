@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema"
+           targetNamespace="urn:xmlkit:demo" xmlns:d="urn:xmlkit:demo" elementFormDefault="qualified">
+  <xs:simpleType name="StatusType">
+    <xs:annotation><xs:documentation>Состояние записи.</xs:documentation></xs:annotation>
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="active"><xs:annotation><xs:documentation>Действующий</xs:documentation></xs:annotation></xs:enumeration>
+      <xs:enumeration value="archived"><xs:annotation><xs:documentation>Архивный</xs:documentation></xs:annotation></xs:enumeration>
+    </xs:restriction>
+  </xs:simpleType>
+  <xs:simpleType name="CodeType">
+    <xs:restriction base="xs:string"><xs:pattern value="[A-Z]{2}-[0-9]{3}"/></xs:restriction>
+  </xs:simpleType>
+  <xs:attributeGroup name="Identity">
+    <xs:attribute name="id" type="xs:string" use="required"/>
+    <xs:attribute name="status" type="d:StatusType" default="active"/>
+  </xs:attributeGroup>
+  <xs:complexType name="BaseType">
+    <xs:sequence><xs:element name="code" type="d:CodeType"/></xs:sequence>
+    <xs:attributeGroup ref="d:Identity"/>
+  </xs:complexType>
+  <xs:complexType name="MetadataType">
+    <xs:all><xs:element name="author" type="xs:string"/><xs:element name="comment" type="xs:string" minOccurs="0"/></xs:all>
+  </xs:complexType>
+  <xs:group name="Coordinates">
+    <xs:sequence><xs:element name="x" type="xs:decimal"/><xs:element name="y" type="xs:decimal"/></xs:sequence>
+  </xs:group>
+</xs:schema>

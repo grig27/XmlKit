@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<record xmlns="urn:xmlkit:demo" id="1">
+ <code>AB-123</code>
+ <title>Example</title>
+ <x>10.25</x><y>20.5</y>
+ <metadata><author>XmlKit</author></metadata>
+ <child id="2"><code>CD-456</code></child>
+</record>
