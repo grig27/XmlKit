@@ -1,0 +1,38 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:local="using:XmlKit.Controls"
+             xmlns:schema="using:XmlKit.Schema"
+             x:Class="XmlKit.Controls.SchemaPropertyInspector">
+    <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+        <StackPanel x:Name="InspectorContent" x:DataType="local:InspectorViewModel" Margin="8" Spacing="2">
+            <TextBlock IsVisible="{Binding IsEmpty}" Text="Select an object to inspect its properties."
+                       TextWrapping="Wrap" Opacity=".7" />
+            <ItemsControl ItemsSource="{Binding Groups}">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="local:InspectorGroup">
+                        <StackPanel Spacing="2">
+                            <Border Padding="8,5" Margin="0,7,0,3" Background="#1964748B" CornerRadius="3">
+                                <TextBlock FontWeight="SemiBold" Text="{Binding Title}" />
+                            </Border>
+                            <ItemsControl ItemsSource="{Binding Properties}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate x:DataType="schema:InspectorProperty">
+                                        <StackPanel>
+                                            <Grid ColumnDefinitions="1.1*,1.5*">
+                                                <TextBlock Text="{Binding Name}" FontSize="12" Margin="5,6" TextWrapping="Wrap" />
+                                                <SelectableTextBlock Grid.Column="1" Text="{Binding Value}" FontSize="12"
+                                                                     TextWrapping="Wrap" Margin="5,6" VerticalAlignment="Center"
+                                                                     ToolTip.Tip="{Binding Value}" />
+                                            </Grid>
+                                            <Separator Opacity=".25" Margin="0" />
+                                        </StackPanel>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

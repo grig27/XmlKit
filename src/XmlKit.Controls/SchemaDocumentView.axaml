@@ -1,0 +1,82 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:local="using:XmlKit.Controls"
+             xmlns:edit="using:AvaloniaEdit"
+             x:Class="XmlKit.Controls.SchemaDocumentView"
+             x:DataType="local:SchemaDocumentViewModel"
+             x:CompileBindings="True">
+    <UserControl.Styles>
+        <Style Selector="TextBlock.pane-heading">
+            <Setter Property="FontSize" Value="11" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Margin" Value="12,12,8,8" />
+            <Setter Property="Opacity" Value=".65" />
+        </Style>
+        <Style Selector="GridSplitter">
+            <Setter Property="Background" Value="#3764748B" />
+            <Setter Property="ResizeBehavior" Value="PreviousAndNext" />
+        </Style>
+        <Style Selector="TextBlock.summary">
+            <Setter Property="Foreground" Value="IndianRed" />
+        </Style>
+        <Style Selector="TextBlock.summary.compiled">
+            <Setter Property="Foreground" Value="SeaGreen" />
+        </Style>
+    </UserControl.Styles>
+    <DockPanel>
+        <TextBlock DockPanel.Dock="Bottom" Margin="8,4" FontSize="12"
+                   Classes="summary" Classes.compiled="{Binding IsCompiled}" Text="{Binding Summary}" />
+        <Grid ColumnDefinitions="220,5,*,5,350" RowDefinitions="*,5,240">
+            <DockPanel Grid.Column="0">
+                <TextBlock Classes="pane-heading" DockPanel.Dock="Top" Text="SCHEMA FILES" />
+                <ListBox ItemsSource="{Binding SourceNames}" SelectedIndex="{Binding SourceIndex, Mode=TwoWay}" />
+            </DockPanel>
+            <GridSplitter Grid.Column="1" ResizeDirection="Columns" />
+            <DockPanel Grid.Column="2">
+                <DockPanel DockPanel.Dock="Top" Margin="8">
+                    <Button DockPanel.Dock="Right" Content="Collapse all" Click="CollapseAll" />
+                    <ComboBox MinWidth="140" ItemsSource="{Binding Modes}" SelectedIndex="{Binding ModeIndex, Mode=TwoWay}" />
+                </DockPanel>
+                <StackPanel DockPanel.Dock="Bottom">
+                    <DockPanel Margin="8,4">
+                        <Button DockPanel.Dock="Right" Margin="6,0,0,0" Content="Go to path"
+                                Command="{Binding NavigatePathCommand}" />
+                        <TextBox Watermark="/record/metadata/author" Text="{Binding PathText, Mode=TwoWay}">
+                            <TextBox.KeyBindings>
+                                <KeyBinding Gesture="Enter" Command="{Binding NavigatePathCommand}" />
+                            </TextBox.KeyBindings>
+                        </TextBox>
+                    </DockPanel>
+                    <TextBlock FontSize="11" Margin="8,0,8,5" Opacity=".7" Text="{Binding PathMessage}" />
+                </StackPanel>
+                <local:SchemaTreeView x:Name="SchemaTree" Roots="{Binding Roots}"
+                                      SelectedNode="{Binding SelectedNode, Mode=TwoWay}" />
+            </DockPanel>
+            <GridSplitter Grid.Column="3" ResizeDirection="Columns" />
+            <DockPanel Grid.Column="4">
+                <TextBlock Classes="pane-heading" DockPanel.Dock="Top" Text="OBJECT INSPECTOR" />
+                <local:SchemaPropertyInspector Node="{Binding SelectedNode}" />
+            </DockPanel>
+            <GridSplitter Grid.Row="1" Grid.ColumnSpan="5" ResizeDirection="Rows" />
+            <TabControl Grid.Row="2" Grid.ColumnSpan="5" SelectedIndex="{Binding LowerTabIndex, Mode=TwoWay}">
+                <TabItem Header="Diagnostics">
+                    <ListBox ItemsSource="{Binding DiagnosticEntries}" DoubleTapped="DiagnosticDoubleTapped" />
+                </TabItem>
+                <TabItem Header="XSD source">
+                    <DockPanel>
+                        <TextBlock DockPanel.Dock="Top" Margin="8,4" FontSize="12"
+                                   TextTrimming="CharacterEllipsis" Text="{Binding SourceLabel}" />
+                        <edit:TextEditor x:Name="SourceEditor" IsReadOnly="True" ShowLineNumbers="True"
+                                         WordWrap="False" FontFamily="monospace" FontSize="13" />
+                    </DockPanel>
+                </TabItem>
+                <TabItem Header="Documentation">
+                    <TextBox IsReadOnly="True" AcceptsReturn="True" TextWrapping="Wrap" Text="{Binding Annotation}" />
+                </TabItem>
+                <TabItem Header="Diagram">
+                    <local:SchemaDiagramView Root="{Binding DiagramRoot}" NodeSelected="DiagramSelected" />
+                </TabItem>
+            </TabControl>
+        </Grid>
+    </DockPanel>
+</UserControl>

@@ -1,0 +1,18 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:schema="using:XmlKit.Schema"
+             x:Class="XmlKit.Controls.SchemaTreeView">
+    <TreeView x:Name="Tree">
+        <TreeView.DataTemplates>
+            <DataTemplate DataType="schema:SchemaNode" x:DataType="schema:SchemaNode">
+                <TextBlock Text="{Binding Label}" TextTrimming="CharacterEllipsis"
+                           Classes.recursive="{Binding IsRecursive}" />
+            </DataTemplate>
+        </TreeView.DataTemplates>
+        <TreeView.Styles>
+            <Style Selector="TextBlock.recursive">
+                <Setter Property="Foreground" Value="DarkGoldenrod" />
+            </Style>
+        </TreeView.Styles>
+    </TreeView>
+</UserControl>

@@ -7,6 +7,9 @@ using Avalonia.Threading;
 using XmlKit.Controls;
 using XmlKit.Schema;
 using XmlKit.Studio;
+using XmlKit.Studio.Services;
+using XmlKit.Studio.ViewModels;
+using XmlKit.Core;
 using Xunit;
 
 [assembly: AvaloniaTestApplication(typeof(XmlKit.Controls.Tests.TestAppBuilder))]
@@ -98,5 +101,69 @@ public sealed class WorkbenchTests
             bitmap?.Dispose();
         }
         finally { window.Close(); }
+    }
+
+    [AvaloniaFact]
+    public async Task CompiledBindingsUpdateSelectionInspectorAndPath()
+    {
+        var view = new SchemaDocumentView(new SchemaLoader().Load(Demo));
+        var window = new Window { Content = view, Width = 1300, Height = 820 };
+        window.Show();
+        try
+        {
+            var vm = view.Model;
+            var tree = view.GetVisualDescendants().OfType<TreeView>().Single();
+            var inspector = view.GetVisualDescendants().OfType<SchemaPropertyInspector>().Single();
+            vm.ModeIndex = (int)SchemaView.Raw;
+            vm.PathText = "/record/metadata/author";
+            await vm.NavigatePathCommand.ExecuteAsync();
+            Dispatcher.UIThread.RunJobs();
+            Assert.Equal("Path found.", vm.PathMessage);
+            Assert.Equal("/record/metadata/author", vm.SelectedNode?.Path);
+            Assert.Same(vm.SelectedNode, (tree.SelectedItem as TreeViewItem)?.Tag);
+            Assert.Same(vm.SelectedNode, inspector.Node);
+            Assert.Contains(inspector.Model.Groups.SelectMany(g => g.Properties),
+                p => p.Name == "Name" && p.Value == "author");
+            Assert.Contains(view.GetVisualDescendants().OfType<SelectableTextBlock>(), t => t.Text == "author");
+            Assert.True(vm.SourceLine > 0);
+            vm.LowerTabIndex = 1;
+            Dispatcher.UIThread.RunJobs();
+            Assert.Equal(1, view.GetVisualDescendants().OfType<TabControl>().Single().SelectedIndex);
+        }
+        finally { window.Close(); }
+    }
+
+    [AvaloniaFact]
+    public async Task ViewModelCommandsWorkWithoutAWindowOrSystemDialogs()
+    {
+        var dialogs = new FakeDialogs([Demo], Path.Combine(Path.GetDirectoryName(Demo)!, "invalid.xml"));
+        var model = new MainWindowViewModel(dialogs);
+        Assert.True(model.IsWelcomeVisible);
+        Assert.False(model.ValidateCommand.CanExecute(null));
+        await model.OpenCommand.ExecuteAsync();
+        Assert.Single(model.Documents);
+        Assert.NotNull(model.SelectedDocument);
+        Assert.False(model.IsWelcomeVisible);
+        Assert.True(model.ValidateCommand.CanExecute(null));
+        await model.ValidateCommand.ExecuteAsync();
+        Assert.Contains(model.SelectedDocument!.ValidationDiagnostics, d => d.Severity == DiagnosticSeverity.Error);
+        var original = model.SelectedDocument;
+        await model.ReloadCommand.ExecuteAsync();
+        Assert.Single(model.Documents);
+        Assert.NotSame(original, model.SelectedDocument);
+        model.CloseTabCommand.Execute(null);
+        Assert.Empty(model.Documents);
+        Assert.Null(model.SelectedDocument);
+        Assert.True(model.IsWelcomeVisible);
+        model.ExitCommand.Execute(null);
+        Assert.True(dialogs.Closed);
+    }
+
+    private sealed class FakeDialogs(IReadOnlyList<string> schemas, string xml) : IStudioDialogs
+    {
+        public bool Closed { get; private set; }
+        public Task<IReadOnlyList<string>> PickSchemasAsync() => Task.FromResult(schemas);
+        public Task<string?> PickXmlAsync() => Task.FromResult<string?>(xml);
+        public void CloseWindow() => Closed = true;
     }
 }

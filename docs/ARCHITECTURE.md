@@ -1,4 +1,4 @@
-# Architecture — 0.1.0-alpha.1
+# Architecture — 0.1.0-alpha.2 (AXAML)
 
 ```mermaid
 flowchart TD
@@ -55,9 +55,24 @@ visited set: один тип может быть легально использ
 
 ## UI
 
-Code-first Avalonia UI, документное состояние в SchemaDocumentViewModel,
-переиспользуемые SchemaTreeView, SchemaPropertyInspector, SchemaDiagramView,
-SchemaDocumentView. Studio отвечает за вкладки и системные диалоги.
+AXAML + MVVM, отдельный вариант исходной code-first реализации.
+`MainWindow.axaml` определяет окно, меню, команды, вкладки и шаблоны.
+`MainWindowViewModel` владеет документами, статусом, отменой и операциями
+загрузки/валидации; системные диалоги скрыты за `IStudioDialogs`.
+`SchemaDocumentViewModel` владеет деревом, выбором узлов, источником, путем,
+диагностикой и видимостью диаграммы. Для ViewModel нет зависимости от Window
+или визуальных компонентов. `ObservableObject`, `UiCommand`, `AsyncUiCommand`
+реализуют уведомления и команды без стороннего MVVM-пакета.
+
+`SchemaDocumentView.axaml` компонует три панели и нижние вкладки;
+`SchemaTreeView.axaml` содержит шаблон заголовка; `SchemaPropertyInspector.axaml`
+содержит шаблоны групп и свойств; `SchemaDiagramView.axaml` содержит панель
+управления и Canvas. Публичные StyledProperty позволяют задавать входы и
+выбор через Binding. C# в code-behind оставлен только для визуальных адаптеров
+(ленивые контейнеры TreeView, прокрутка AvaloniaEdit, клики диаграммы,
+динамические узлы и соединительные линии). Разметку можно читать и менять
+независимо от логики работы SDK. Привязки компилируются по x:DataType.
+
 При встраивании DocumentView в другой Avalonia-хост подключить FluentTheme
 и ресурс `avares://AvaloniaEdit/Themes/Fluent/AvaloniaEdit.xaml`.
 

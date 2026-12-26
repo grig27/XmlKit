@@ -1,0 +1,68 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:XmlKit.Studio.ViewModels"
+        xmlns:controls="using:XmlKit.Controls"
+        x:Class="XmlKit.Studio.MainWindow"
+        x:DataType="vm:MainWindowViewModel"
+        x:CompileBindings="True"
+        Title="XmlKit Studio"
+        Width="1360" Height="880"
+        MinWidth="850" MinHeight="570"
+        WindowStartupLocation="CenterScreen">
+    <Window.KeyBindings>
+        <KeyBinding Gesture="Ctrl+O" Command="{Binding OpenCommand}" />
+        <KeyBinding Gesture="Ctrl+W" Command="{Binding CloseTabCommand}" />
+    </Window.KeyBindings>
+    <DockPanel LastChildFill="True">
+        <Menu DockPanel.Dock="Top">
+            <MenuItem Header="_File">
+                <MenuItem Header="_Open XSD…" Command="{Binding OpenCommand}" />
+                <MenuItem Header="_Reload" Command="{Binding ReloadCommand}" />
+                <MenuItem Header="_Close tab" Command="{Binding CloseTabCommand}" />
+                <Separator />
+                <MenuItem Header="E_xit" Command="{Binding ExitCommand}" />
+            </MenuItem>
+            <MenuItem Header="_Tools">
+                <MenuItem Header="_Validate XML…" Command="{Binding ValidateCommand}" />
+                <MenuItem Header="Open _sample" Command="{Binding OpenSampleCommand}" />
+            </MenuItem>
+        </Menu>
+        <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Spacing="7" Margin="12,8">
+            <Button Content="Open XSD…" Command="{Binding OpenCommand}" />
+            <Button Content="Reload" Command="{Binding ReloadCommand}" />
+            <Button Content="Validate XML…" Command="{Binding ValidateCommand}" />
+            <Button Content="Close tab" Command="{Binding CloseTabCommand}" />
+            <Button Content="Cancel" Command="{Binding CancelCommand}" />
+        </StackPanel>
+        <Border Classes="studio-status" DockPanel.Dock="Bottom">
+            <TextBlock Classes="studio-status" Text="{Binding Status}" TextTrimming="CharacterEllipsis" />
+        </Border>
+        <Grid>
+            <TabControl x:Name="DocumentTabs" ItemsSource="{Binding Documents}"
+                        SelectedItem="{Binding SelectedDocument, Mode=TwoWay}"
+                        IsVisible="{Binding HasDocuments}">
+                <TabControl.ItemTemplate>
+                    <DataTemplate x:DataType="controls:SchemaDocumentViewModel">
+                        <TextBlock Text="{Binding Title}" ToolTip.Tip="{Binding EntryPath}" />
+                    </DataTemplate>
+                </TabControl.ItemTemplate>
+                <TabControl.ContentTemplate>
+                    <DataTemplate x:DataType="controls:SchemaDocumentViewModel">
+                        <controls:SchemaDocumentView />
+                    </DataTemplate>
+                </TabControl.ContentTemplate>
+            </TabControl>
+            <Border Padding="40" IsVisible="{Binding IsWelcomeVisible}">
+                <StackPanel Spacing="16" HorizontalAlignment="Center" VerticalAlignment="Center">
+                    <TextBlock Text="XmlKit Studio" FontWeight="SemiBold" FontSize="36" />
+                    <TextBlock Text="Explore XML Schema using the .NET Schema Object Model."
+                               FontSize="16" Opacity=".65" TextWrapping="Wrap" />
+                    <StackPanel Orientation="Horizontal" Spacing="10">
+                        <Button Content="Open an XSD file…" Command="{Binding OpenCommand}" />
+                        <Button Content="Open sample" Command="{Binding OpenSampleCommand}" />
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+        </Grid>
+    </DockPanel>
+</Window>

@@ -1,5 +1,9 @@
 <Project Sdk="Microsoft.NET.Sdk">
-  <PropertyGroup><OutputType>WinExe</OutputType><AssemblyName>XmlKit.Studio</AssemblyName></PropertyGroup>
+  <PropertyGroup>
+    <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
+    <OutputType>WinExe</OutputType>
+    <AssemblyName>XmlKit.Studio</AssemblyName>
+  </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="../XmlKit.Controls/XmlKit.Controls.csproj" />
     <PackageReference Include="Avalonia.Desktop" />
